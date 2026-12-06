@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "GoldLink Wholesale (Demo)",
+    "slug": "goldlink-wholesale",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#0B0B0D",
+      "resizeMode": "contain"
+    },
+    "android": {
+      "package": "com.goldlink.wholesale",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B0B0D"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow GoldLink to upload your jewellery shop photograph and verification documents."
+        }
+      ]
+    ]
+  }
+}

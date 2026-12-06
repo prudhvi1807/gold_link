@@ -1,0 +1,48 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdminOrStaff() {
+      return isAuthenticated() &&
+        (request.auth.token.role == 'SUPER_ADMIN' || request.auth.token.role == 'STAFF');
+    }
+
+    function isApprovedRetailer() {
+      return isAuthenticated() &&
+        request.auth.token.role == 'RETAILER' &&
+        request.auth.token.retailerStatus == 'APPROVED';
+    }
+
+    // Catalogue product photography:
+    // Strictly private — only approved retailers, staff, or super admins can read.
+    // Only backend Admin SDK or Super Admin / Staff with manage_products claim can write.
+    match /products/{productId}/{allPaths=**} {
+      allow read: if isAdminOrStaff() || isApprovedRetailer();
+      allow write: if isAuthenticated() &&
+        (request.auth.token.role == 'SUPER_ADMIN' ||
+         (request.auth.token.role == 'STAFF' && request.auth.token.canManageProducts == true)) &&
+        request.resource.size < 10 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    // Retailer shop photos and KYC verification documents:
+    // Retailers may upload their own verification files; only owner or admin/staff can read.
+    match /retailers/{uid}/{allPaths=**} {
+      allow read: if isAdminOrStaff() || (isAuthenticated() && request.auth.uid == uid);
+      allow write: if isAuthenticated() &&
+        request.auth.uid == uid &&
+        request.resource.size < 10 * 1024 * 1024 &&
+        (request.resource.contentType.matches('image/(jpeg|png|webp)') ||
+         request.resource.contentType == 'application/pdf');
+    }
+
+    // Deny everything else by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
+

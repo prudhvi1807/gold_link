@@ -1,0 +1,13 @@
+{
+  "name": "goldlink-wholesale-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GoldLink – Private Gold Jewellery B2B Wholesale Management Platform (Local Demo Mode)",
+  "scripts": {
+    "dev:web": "npm --prefix admin-web run dev",
+    "build:web": "npm --prefix admin-web run build",
+    "test:web": "npm --prefix admin-web test",
+    "dev:mobile": "npm --prefix mobile-app start",
+    "typecheck:mobile": "npm --prefix mobile-app run typecheck"
+  }
+}
